@@ -782,3 +782,41 @@ a.ticket:hover { border-color: var(--pen); }
 .mock-time.low { color: var(--red); animation: mockpulse 1s ease-in-out infinite; }
 @keyframes mockpulse { 50% { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .mock-time.low { animation: none; } }
+
+/* v0.4.1 grader motion: tiles, progress, phases, confetti, editor flash */
+.tc { transition: transform 0.15s, box-shadow 0.15s; animation-delay: calc(var(--i, 0) * 14ms); }
+.tc:hover { transform: translateY(-2px); }
+.tc:active { transform: scale(0.94); }
+.tc.pending { animation: none; opacity: 0.55; }
+.tc.pending.now { opacity: 1; border-color: var(--pen); color: var(--pen); animation: tc-now 0.9s ease-in-out infinite; }
+@keyframes tc-now { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pen) 50%, transparent); } 50% { box-shadow: 0 0 0 5px transparent; transform: translateY(-2px); } }
+.tc.first-bad { animation: tc-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.4) both, ring 1.2s ease-out 0.3s 2; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 60%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+.tc-detail { animation: detail-in 0.25s ease-out both; transform-origin: top; }
+@keyframes detail-in { from { opacity: 0; transform: translateY(-6px) scaleY(0.96); } to { opacity: 1; transform: none; } }
+.run-progress { height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin: 0 0 10px; }
+.run-progress i { display: block; height: 100%; background: var(--pen); border-radius: 4px; transition: width 0.25s ease-out, background 0.3s; }
+.run-progress i.good { background: var(--green); }
+.run-progress i.bad { background: var(--red); }
+.phase-steps { list-style: none; display: flex; gap: 8px; flex-wrap: wrap; margin: 0; padding: 0; }
+.phase-steps li { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 0.9rem; transition: all 0.25s; }
+.phase-steps i { font: 600 0.75rem var(--mono); font-style: normal; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--border); color: var(--surface); }
+.phase-steps li.now { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--pen); }
+.phase-steps li.now i { background: var(--pen); animation: tc-now 0.9s ease-in-out infinite; }
+.phase-steps li.done { color: var(--green); }
+.phase-steps li.done i { background: var(--green); }
+.editor-card { transition: box-shadow 0.3s, border-color 0.3s; }
+.editor-card.working { border-color: var(--pen); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pen) 18%, transparent); }
+.editor-card.flash-good { animation: flash-good 1.1s ease-out; }
+.editor-card.flash-bad { animation: flash-bad 0.9s ease-out; }
+@keyframes flash-good { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 70%, transparent); } 30% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--green) 35%, transparent); border-color: var(--green); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes flash-bad { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 60%, transparent); } 30% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--red) 30%, transparent); border-color: var(--red); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.btn { transition: transform 0.12s, border-color 0.15s, color 0.15s, box-shadow 0.15s, filter 0.15s; }
+.btn.primary:hover:not(:disabled) { box-shadow: 0 6px 18px -8px var(--pen); transform: translateY(-1px); }
+.confetti { position: relative; height: 0; z-index: 40; pointer-events: none; }
+.confetti i { position: absolute; left: 50%; top: 0; width: 7px; height: 11px; border-radius: 2px; opacity: 0; animation: confetti 1.5s cubic-bezier(0.15, 0.7, 0.3, 1) forwards; }
+@keyframes confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 90px)) rotate(var(--rot)); } }
+@media (prefers-reduced-motion: reduce) {
+  .tc, .tc.pending.now, .tc.first-bad, .tc-detail, .phase-steps li.now i, .editor-card.flash-good, .editor-card.flash-bad, .confetti i { animation: none; }
+  .confetti { display: none; }
+}

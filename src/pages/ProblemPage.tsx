@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { cpp } from '@codemirror/lang-cpp';
 import { problemByCode } from '../data/problems';
@@ -33,6 +33,8 @@ export default function ProblemPage() {
   const [src, setSrc] = useState('');
   const [phase, setPhase] = useState<Phase>('idle');
   const [xpToast, setXpToast] = useState<number | null>(null);
+  const [flash, setFlash] = useState<'good' | 'bad' | null>(null);
+  const [burst, setBurst] = useState(0);
   const [compilerReady, setCompilerReady] = useState(false);
   const [compilerError, setCompilerError] = useState<string | null>(null);
   const [log, setLog] = useState('');
@@ -92,6 +94,11 @@ export default function ProblemPage() {
       setPhase('done');
       const allOk = rs.every((r) => r.verdict === 'AC');
       if (!allOk) setFailedOnce(true);
+      if (isSubmit) {
+        setFlash(allOk ? 'good' : 'bad');
+        setTimeout(() => setFlash(null), 1100);
+        if (allOk) { setBurst((b) => b + 1); setTimeout(() => setBurst(0), 2400); }
+      }
       if (isSubmit && allOk && getStatus(p.code) !== 'solved') { setXpToast(10 * (ratingOf(p.code)?.level ?? 1)); setTimeout(() => setXpToast(null), 2200); }
       if (isSubmit) { const ok = rs.filter((r) => r.verdict === 'AC').length; markResult(p.code, allOk, ok, rs.length); recordMock(p.code, ok, rs.length); }
       const firstBad = rs.find((r) => r.verdict !== 'AC');
@@ -241,7 +248,7 @@ export default function ProblemPage() {
       </section>
 
       <section className="ide-right">
-        <div className="card editor-card">
+        <div className={`card editor-card ${flash ? `flash-${flash}` : ''} ${busy ? 'working' : ''}`}>
           <div className="editor-bar">
             <span className="small muted">main.cpp (C++17) · บันทึกอัตโนมัติ</span>
             <button className="btn ghost small" onClick={() => { if (confirm('ล้างโค้ดกลับเป็นเทมเพลตเริ่มต้น?')) onChange(p.starter); }}>รีเซ็ตโค้ด</button>
@@ -289,20 +296,24 @@ export default function ProblemPage() {
                     "รันตัวอย่าง" ลองกับตัวอย่างในโจทย์ ส่วน "ส่งตรวจทุกชุด" ตรวจจริงและบันทึกความคืบหน้า
                   </p>
                 )}
-                {phase === 'loading' && <p className="muted">กำลังโหลด compiler…</p>}
-                {phase === 'compiling' && <p className="muted">กำลังคอมไพล์…</p>}
+                {(phase === 'loading' || phase === 'compiling') && <PhaseSteps phase={phase} />}
                 {phase === 'ce' && (<><div className="verdict-banner bad">คอมไพล์ไม่ผ่าน — ดูบรรทัดที่ error ด้านล่าง</div><pre className="io log">{log}</pre></>)}
                 {(phase === 'running' || phase === 'done') && (
                   <>
+                    {burst > 0 && <Confetti key={burst} />}
                     {xpToast !== null && <div className="xp-toast" role="status">+{xpToast} XP</div>}
                     <div className={`verdict-banner ${allPassed ? 'good' : phase === 'done' ? 'bad' : ''}`}>
-                      {phase === 'running' ? `กำลังตรวจ ${results.length}/${runSet.length}` : allPassed ? `ผ่านทั้งหมด ${passed}/${runSet.length}` : `ผ่าน ${passed} จาก ${runSet.length} ชุด — กดที่ชุดสีแดงเพื่อดูว่าต่างตรงไหน`}
+                      {phase === 'running' ? `กำลังตรวจ ${results.length}/${runSet.length}` : allPassed ? `🎉 ผ่านทั้งหมด ${passed}/${runSet.length}` : `ผ่าน ${passed} จาก ${runSet.length} ชุด — กดที่ชุดสีแดงเพื่อดูว่าต่างตรงไหน`}
+                    </div>
+                    <div className="run-progress" aria-hidden="true">
+                      <i className={allPassed ? 'good' : phase === 'done' ? 'bad' : ''} style={{ width: `${runSet.length ? (results.length / runSet.length) * 100 : 0}%` }} />
                     </div>
                     <div className="tc-strip">
                       {runSet.map((_, k) => {
                         const r = results[k];
                         return (
-                          <button key={k} className={`tc ${r ? r.verdict : 'pending'} ${open === k ? 'open' : ''}`}
+                          <button key={k} style={{ '--i': Math.min(k, 40) } as CSSProperties}
+                            className={`tc ${r ? r.verdict : phase === 'running' && k === results.length ? 'pending now' : 'pending'} ${open === k ? 'open' : ''} ${r && r.verdict !== 'AC' && results.findIndex((x) => x.verdict !== 'AC') === k ? 'first-bad' : ''}`}
                             onClick={() => setOpen(open === k ? null : k)} title={r ? `ชุดที่ ${k + 1}: ${VERDICT[r.verdict]}` : 'รอตรวจ'}
                             aria-label={r ? `ชุดที่ ${k + 1} ${VERDICT[r.verdict]}` : `ชุดที่ ${k + 1} รอตรวจ`}>
                             {r ? (r.verdict === 'AC' ? '✓' : r.verdict) : k + 1}
@@ -348,6 +359,32 @@ function RatingLine({ code }: { code: string }) {
     <div className="rating-line">
       <div><DifficultyBadge code={code} /><span className="small muted">{r.why ? `${r.why} · ` : ''}เพื่อนส่งเฉลี่ยคนละ {r.tries.toFixed(1)} ครั้ง ({r.people} คน)</span></div>
       <div><WorthStars code={code} /><span className="small muted">{r.reasons.join(', ')}</span></div>
+    </div>
+  );
+}
+
+const STEPS = ['โหลด compiler', 'คอมไพล์', 'รันเทส'];
+function PhaseSteps({ phase }: { phase: Phase }) {
+  const at = phase === 'loading' ? 0 : 1;
+  return (
+    <ol className="phase-steps" aria-live="polite">
+      {STEPS.map((t, k) => (
+        <li key={t} className={k < at ? 'done' : k === at ? 'now' : ''}><i>{k < at ? '✓' : k + 1}</i>{t}</li>
+      ))}
+    </ol>
+  );
+}
+
+const CONFETTI = ['var(--green)', 'var(--marker)', 'var(--pen)', 'var(--red)'];
+function Confetti() {
+  return (
+    <div className="confetti" aria-hidden="true">
+      {Array.from({ length: 28 }, (_, k) => {
+        const a = (k / 28) * Math.PI * 2;
+        const d = 70 + (k % 5) * 22;
+        const st = { '--dx': `${Math.cos(a) * d}px`, '--dy': `${Math.sin(a) * d - 30}px`, '--rot': `${(k * 67) % 360}deg`, background: CONFETTI[k % 4], animationDelay: `${(k % 4) * 30}ms` } as CSSProperties;
+        return <i key={k} style={st} />;
+      })}
     </div>
   );
 }
