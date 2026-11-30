@@ -7,6 +7,7 @@ import ExamPage from './pages/ExamPage';
 import AssignedPage from './pages/AssignedPage';
 import ReviewPage from './pages/ReviewPage';
 import MockPage from './pages/MockPage';
+import NotesPage from './pages/NotesPage';
 import { lazy, Suspense } from 'react';
 
 // The editor (CodeMirror) is the heaviest dependency — load it only on problem pages.
@@ -21,6 +22,7 @@ export default function App() {
           <Route index element={<Home />} />
           <Route path="exam" element={<ExamPage />} />
           <Route path="assigned" element={<AssignedPage />} />
+          <Route path="notes" element={<NotesPage />} />
           <Route path="review" element={<ReviewPage />} />
           <Route path="mock" element={<MockPage />} />
           <Route path="plan" element={<PlanPage />} />

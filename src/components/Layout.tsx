@@ -31,6 +31,7 @@ export default function Layout() {
         </NavLink>
         <nav>
           <NavLink to="/" end>บทเรียน</NavLink>
+          <NavLink to="/notes">สรุปเนื้อหา</NavLink>
           <NavLink to="/assigned">ตารางทำโจทย์</NavLink>
           <NavLink to="/exam">เส้นทางสอบ</NavLink>
           <NavLink to="/mock">จำลองสอบ</NavLink>

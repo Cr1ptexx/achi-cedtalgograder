@@ -27,6 +27,7 @@ judged in the browser against the course grader's own test cases, with no server
 | | |
 |---|---|
 | **10 chapters** | Brute Force → Sorting → Recursion → Divide & Conquer → DP → Greedy → Graph → Shortest Path & MST → State-space Search → NP-Complete |
+| **Plain-language chapter guides** | every chapter has a long-form summary: the big idea with an analogy, signs in a problem that point to the technique, a step-by-step recipe, comparison tables, a worked example traced by hand, a code template, common mistakes with fixes and a pre-exam checklist; all ten are also on one printable notes page |
 | **Step-through visualizers** | permutations with pruning, five sorting algorithms, Master Theorem, binary search and fast power, DP tables (LCS, knapsack), interval scheduling, BFS / DFS / Kruskal, Dijkstra / Floyd–Warshall, N-Queens backtracking, growth rates |
 | **71 judged problems** | the original statement PDF next to the editor, plus a short summary and three levels of hints that open only when you ask |
 | **1,097 test cases** | 276 taken from the course grader, 202 from statement samples, 619 generated and cross-checked |

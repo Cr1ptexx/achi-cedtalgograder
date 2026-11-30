@@ -820,3 +820,42 @@ a.ticket:hover { border-color: var(--pen); }
   .tc, .tc.pending.now, .tc.first-bad, .tc-detail, .phase-steps li.now i, .editor-card.flash-good, .editor-card.flash-bad, .confetti i { animation: none; }
   .confetti { display: none; }
 }
+
+/* v0.5.0 chapter guides + notes page */
+.guide { display: grid; gap: 14px; }
+.guide h3 { margin: 0 0 10px; font-size: 1.02rem; }
+.guide-hero { border-left: 4px solid var(--pen); }
+.guide-idea { margin: 0 0 10px; font-size: 1.05rem; line-height: 1.75; }
+.guide-analogy { margin: 0; padding: 10px 14px; border-radius: var(--r-sm); background: var(--marker-soft); line-height: 1.7; }
+.guide-two { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.guide-box { line-height: 1.7; }
+.guide-ticks, .guide-check { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.guide-ticks li, .guide-check li { position: relative; padding-left: 24px; }
+.guide-ticks li::before { content: "→"; position: absolute; left: 0; color: var(--pen); font-weight: 600; }
+.guide-check li::before { content: "☐"; position: absolute; left: 0; color: var(--green); }
+.guide-steps, .guide-trace { margin: 0; padding: 0; list-style: none; counter-reset: gs; display: grid; gap: 8px; }
+.guide-steps li, .guide-trace li { counter-increment: gs; position: relative; padding-left: 34px; }
+.guide-steps li::before, .guide-trace li::before { content: counter(gs); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 600 0.78rem var(--mono); background: var(--pen-soft); color: var(--pen); }
+.guide-trace li { padding-bottom: 8px; border-bottom: 1px dashed var(--border); }
+.guide-trace li:last-child { border-bottom: 0; padding-bottom: 0; }
+.guide-trace li::before { background: var(--surface-2); color: var(--ink); }
+.table-wrap { overflow-x: auto; }
+.guide-table td:first-child { font-weight: 500; white-space: nowrap; }
+.guide-mistakes { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.guide-mistake { border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; }
+.guide-mistake > div { padding: 8px 12px; }
+.guide-mistake .bad { background: var(--red-soft); }
+.guide-mistake .bad b { color: var(--red); }
+.guide-mistake .good b { color: var(--green); }
+.guide-terms { margin: 0; display: grid; gap: 8px; }
+.guide-terms dt { font-weight: 600; font-family: var(--mono); font-size: 0.88rem; color: var(--pen); }
+.guide-terms dd { margin: 0; }
+.guide-next { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border); }
+.notes-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.notes-tabs button { font: inherit; font-size: 0.88rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; transition: all 0.15s; }
+.notes-tabs button:hover { color: var(--ink); border-color: var(--pen); }
+.notes-tabs button.on { background: var(--pen); border-color: var(--pen); color: var(--surface); }
+.notes-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.notes-title h2 { margin: 0; }
+@media (max-width: 860px) { .topbar nav { overflow-x: auto; scrollbar-width: none; } .topbar nav a { white-space: nowrap; } }
+@media print { .topbar, .notes-tabs, .notes-title .review-row, .ch-pager { display: none !important; } .card { box-shadow: none; break-inside: avoid; } }

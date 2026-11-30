@@ -5,6 +5,8 @@ import { catalog, GRADER_BASE } from '../data/catalog';
 import { problemByCode } from '../data/problems';
 import type { ChapterSlug } from '../data/types';
 import Quiz from '../components/Quiz';
+import GuideView from '../components/GuideView';
+import { GUIDES } from '../data/guides';
 import { getStatus, isLcDone, setLcDone, useProgressVersion } from '../store/progress';
 import { leetcodeByChapter, type LeetCodeItem } from '../data/leetcode';
 import StatusDot from '../components/StatusDot';
@@ -25,8 +27,9 @@ const viz = {
   growth: lazy(() => import('../components/viz/GrowthViz')),
 };
 
-// The five zones are a study sequence, so they are numbered.
+// The zones are a study sequence, so they are numbered.
 const ZONES = [
+  ['guide', 'สรุปเข้าใจง่าย'],
   ['concept', 'แนวคิด'],
   ['play', 'ลองเล่น'],
   ['quiz', 'เช็กความเข้าใจ'],
@@ -38,7 +41,7 @@ const ZONES = [
 export default function ChapterPage() {
   const { slug } = useParams();
   const ch = chapterBySlug.get(slug as ChapterSlug);
-  const [zone, setZone] = useState<string>('concept');
+  const [zone, setZone] = useState<string>('guide');
   useProgressVersion();
 
   useEffect(() => {
@@ -56,7 +59,9 @@ export default function ChapterPage() {
   const lc = leetcodeByChapter[ch.slug] ?? [];
   const ci = chapters.findIndex((c) => c.slug === ch.slug);
   const prevCh = chapters[ci - 1], nextCh = chapters[ci + 1];
-  const zones = lc.length ? ZONES : ZONES.slice(0, -1);
+  const zones = ZONES.filter(([id]) => (id !== 'leetcode' || lc.length > 0) && (id !== 'guide' || !!GUIDES[ch.slug]));
+  const zk = (id: string) => zones.findIndex(([z]) => z === id) + 1;
+  const guide = GUIDES[ch.slug];
 
   if (!ch.ready) {
     return (
@@ -82,8 +87,16 @@ export default function ChapterPage() {
         </nav>
 
         <div>
+          {guide && (
+            <section id="guide" className="zone">
+              <h2><span className="zone-k">{zk('guide')}</span>สรุปเข้าใจง่าย</h2>
+              <p className="zone-intro">อ่านส่วนนี้ก่อนเพื่อเห็นภาพรวม แล้วค่อยดูการ์ดแนวคิดและตัวจำลองด้านล่าง หรือเปิด <Link to={`/notes?ch=${ch.slug}`}>หน้าสรุปเนื้อหา</Link> เพื่ออ่านทุกบทต่อกัน</p>
+              <GuideView g={guide} />
+            </section>
+          )}
+
           <section id="concept" className="zone">
-            <h2><span className="zone-k">1</span>แนวคิด</h2>
+            <h2><span className="zone-k">{zk('concept')}</span>แนวคิด</h2>
             <div className="notes">
               <div className="note-grid">
                 {ch.concepts.map((c, k) => (
@@ -99,18 +112,18 @@ export default function ChapterPage() {
           </section>
 
           <section id="play" className="zone">
-            <h2><span className="zone-k">2</span>ลองเล่น</h2>
+            <h2><span className="zone-k">{zk('play')}</span>ลองเล่น</h2>
             <p className="zone-intro">กดทีละขั้นแล้วดูบรรทัดที่ไฮไลต์ในโค้ดด้านขวา ว่าตอนนี้โปรแกรมทำอะไรอยู่</p>
             <div className="card">{Viz && <Suspense fallback={<p className="muted">กำลังโหลดตัวจำลอง…</p>}><Viz /></Suspense>}</div>
           </section>
 
           <section id="quiz" className="zone">
-            <h2><span className="zone-k">3</span>เช็กความเข้าใจ</h2>
+            <h2><span className="zone-k">{zk('quiz')}</span>เช็กความเข้าใจ</h2>
             <Quiz items={ch.quiz} />
           </section>
 
           <section id="cost" className="zone">
-            <h2><span className="zone-k">4</span>ความซับซ้อนและจุดที่มักพลาด</h2>
+            <h2><span className="zone-k">{zk('cost')}</span>ความซับซ้อนและจุดที่มักพลาด</h2>
             <div className="two-col">
               <table className="table">
                 <thead><tr><th>แบบ</th><th>เวลา</th><th>หมายเหตุ</th></tr></thead>
@@ -121,13 +134,13 @@ export default function ChapterPage() {
           </section>
 
           <section id="problems" className="zone">
-            <h2><span className="zone-k">5</span>โจทย์แนะนำ</h2>
+            <h2><span className="zone-k">{zk('problems')}</span>โจทย์แนะนำ</h2>
             <ProblemList probs={probs} />
           </section>
 
           {lc.length > 0 && (
             <section id="leetcode" className="zone">
-              <h2><span className="zone-k">6</span>ฝึกเพิ่มบน LeetCode</h2>
+              <h2><span className="zone-k">{zk('leetcode')}</span>ฝึกเพิ่มบน LeetCode</h2>
               <p className="zone-intro">โจทย์ LeetCode ที่ใช้แนวคิดและระดับใกล้เคียงกับโจทย์ในบทนี้ กดชื่อเพื่อไปทำบน LeetCode (เปิดแท็บใหม่) แล้วกลับมาติ๊กว่าทำแล้ว ระดับ Easy / Medium / Hard เป็นของ LeetCode เอง ไม่ได้เทียบกับระดับบน grader ตรง ๆ</p>
               <div className="prob-list">
                 {lc.map((x) => <LeetCodeRow key={x.slug} item={x} />)}
