@@ -32,6 +32,13 @@ export function StepperControls({ s }: { s: ReturnType<typeof useStepper> }) {
 }
 
 /** Pseudo-code with the current line highlighted, plus live variables. */
+/** One code line; a trailing // comment is shown dimmed on its own so long lines wrap at the comment, not mid-code. */
+function CodeText({ line }: { line: string }) {
+  const m = line.match(/^(.*?\S)\s{2,}(\/\/.*)$/);
+  if (!m) return <span>{line}</span>;
+  return <span>{m[1]} <span className="cmt">{m[2]}</span></span>;
+}
+
 export function CodePanel({ title, lines, active, vars }: {
   title: string;
   lines: string[];
@@ -43,7 +50,7 @@ export function CodePanel({ title, lines, active, vars }: {
       <div className="ttl">{title}</div>
       {lines.map((l, k) => (
         <div key={k} className={`code-line ${active === k ? 'hl' : ''}`} aria-current={active === k ? 'step' : undefined}>
-          <span className="ln">{k + 1}</span><span>{l}</span>
+          <span className="ln">{k + 1}</span><CodeText line={l} />
         </div>
       ))}
       {vars && vars.length > 0 && (

@@ -51,7 +51,8 @@ export function GraphSvg({ nodeCls, edgeCls, label, showW = true }: {
 }) {
   const pos = Object.fromEntries(G_NODES.map((n) => [n.id, n]));
   return (
-    <svg className="gsvg" viewBox="0 0 380 245" role="img" aria-label="กราฟตัวอย่าง 7 ปม">
+    // padding around the drawing so labels above the top nodes and thick outlines are never cut off
+    <svg className="gsvg" viewBox="-14 -26 408 280" role="img" aria-label="กราฟตัวอย่าง 7 ปม">
       {G_EDGES.map((e) => {
         const p = pos[e.a], q = pos[e.b], key = `${e.a}-${e.b}`;
         return (
@@ -69,6 +70,36 @@ export function GraphSvg({ nodeCls, edgeCls, label, showW = true }: {
         </g>
       ))}
     </svg>
+  );
+}
+
+/**
+ * The adjacency list drawn as rows: adj[A] = [B, D]. Highlights the row being scanned (cur),
+ * the neighbour being looked at (curV), items just added (fresh "A>B"), and dims neighbours already seen.
+ */
+export function AdjList({ adj, cur, curV, fresh, seen }: {
+  adj: Record<string, string[]>;
+  cur?: string | null;
+  curV?: string | null;
+  fresh?: string[];
+  seen?: Set<string>;
+}) {
+  return (
+    <div className="adj" aria-label="adjacency list">
+      <div className="adj-t">adj[] (รายชื่อเพื่อนบ้านของแต่ละปม)</div>
+      {Object.entries(adj).map(([u, vs]) => (
+        <div key={u} className={`adj-row ${cur === u ? 'hl' : ''}`}>
+          <span className="adj-k">adj[{u}]</span>
+          <span className="adj-eq">=</span>
+          <span className="adj-items">
+            {vs.length === 0 ? <i className="adj-empty">ว่าง</i> : vs.map((v) => {
+              const cls = cur === u && curV === v ? 'v' : fresh?.includes(`${u}>${v}`) ? 'new' : seen?.has(v) && cur === u ? 'seen' : '';
+              return <span key={v} className={`adj-it ${cls}`}>{v}</span>;
+            })}
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }
 

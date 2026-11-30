@@ -859,3 +859,30 @@ a.ticket:hover { border-color: var(--pen); }
 .notes-title h2 { margin: 0; }
 @media (max-width: 860px) { .topbar nav { overflow-x: auto; scrollbar-width: none; } .topbar nav a { white-space: nowrap; } }
 @media print { .topbar, .notes-tabs, .notes-title .review-row, .ch-pager { display: none !important; } .card { box-shadow: none; break-inside: avoid; } }
+
+/* v0.5.1 graph viz: adjacency list panel, padding, wrapped code */
+.viz-col { display: grid; gap: 12px; min-width: 0; }
+.g-edge.hide line { stroke-opacity: 0.12; stroke-dasharray: 3 5; }
+.code-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-line > span:last-child { padding-left: 2ch; text-indent: -2ch; }
+.code-panel { overflow-x: hidden; }
+.adj { background: var(--surface-2); border-radius: var(--r-md); padding: 10px 12px; font: 0.84rem/1.6 var(--mono); display: grid; gap: 2px; }
+.adj-t { font: 500 0.82rem var(--font); color: var(--muted); margin-bottom: 4px; }
+.adj-row { display: grid; grid-template-columns: 62px 14px 1fr; align-items: center; padding: 2px 6px; border-radius: 6px; transition: background 0.2s; }
+.adj-row.hl { background: var(--marker-soft); }
+.adj-k { color: var(--pen); font-weight: 600; }
+.adj-eq { color: var(--muted); }
+.adj-items { display: flex; flex-wrap: wrap; gap: 4px; }
+.adj-it { min-width: 24px; text-align: center; padding: 0 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); transition: all 0.2s; }
+.adj-it.v { background: var(--marker); border-color: var(--marker); color: var(--marker-ink, #1a1a1a); font-weight: 700; transform: scale(1.12); }
+.adj-it.new { background: var(--green-soft); border-color: var(--green); color: var(--green); font-weight: 700; animation: tc-pop 0.3s ease-out both; }
+.adj-it.seen { opacity: 0.45; text-decoration: line-through; }
+.adj-empty { color: var(--muted); font-style: normal; opacity: 0.6; }
+.zone > h2 { margin-bottom: 10px; }
+.zone-intro { margin: 0 0 18px; line-height: 1.7; }
+#guide .guide { gap: 18px; }
+.guide .card { padding: 20px 22px; }
+.guide-two { gap: 18px; }
+@media (max-width: 640px) { .guide .card { padding: 16px; } }
+.code-line .cmt { color: var(--muted); font-style: italic; display: inline-block; }
+.code-line.hl .cmt { color: inherit; opacity: 0.75; }
