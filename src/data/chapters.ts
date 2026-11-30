@@ -1,9 +1,10 @@
 import type { Chapter } from './types';
 import { advancedChapters } from './chapters-adv';
+import { QUIZZES } from './quizzes';
 
 // Concept text is our own summary, organised to follow the course slide decks
 // (algo/01-brute-force.pdf, algo/02-sorting.pdf) without copying them.
-export const chapters: Chapter[] = [
+const allChapters: Chapter[] = [
   {
     slug: 'brute-force',
     num: '01',
@@ -56,32 +57,7 @@ export const chapters: Chapter[] = [
         body: 'วาดการเรียกฟังก์ชันเป็นต้นไม้ แต่ละโหนดคือหนึ่ง call ใบคือที่ได้ผู้สมัครครบ ถ้ารู้แต่เนิ่น ๆ ว่ากิ่งนี้ผิดแน่ ให้ return เลย ไม่ต้องลงไปถึงใบ (ตัดกิ่ง) นี่คือจุดเริ่มของ backtracking ที่จะเรียนต่อในบท Search',
       },
     ],
-    quiz: [
-      {
-        q: 'โค้ด combination ถ้าสลับให้ลอง sol[len] = 1 ก่อน sol[len] = 0 จะเกิดอะไรขึ้น?',
-        choices: ['ผลลัพธ์หายไปครึ่งหนึ่ง', 'ได้ผลลัพธ์ชุดเดิม แต่ลำดับการพิมพ์เปลี่ยน', 'วนไม่จบ', 'ได้ผลลัพธ์ซ้ำ'],
-        answer: 1,
-        why: 'recursion tree ยังมีใบครบ 2ⁿ ใบเหมือนเดิม แค่ลำดับการเดินไปแต่ละใบกลับด้าน ผลจึงออกมาครบแต่เรียงต่างจากเดิม',
-      },
-      {
-        q: 'ทำไมต้องตั้ง used[i] = false หลังเรียก perm(len+1) เสร็จ?',
-        choices: ['ให้โค้ดเร็วขึ้น', 'เพื่อให้ชิ้นที่ i ถูกนำไปใช้ในกิ่งอื่นได้อีก', 'กัน stack overflow', 'ไม่จำเป็น'],
-        answer: 1,
-        why: 'พอกลับขึ้นมา เราจะลองชิ้นอื่นในช่องนี้แทน ชิ้นที่ i ต้องว่างอีกครั้งเพื่อให้ช่องถัดไปในกิ่งใหม่เลือกได้',
-      },
-      {
-        q: 'Tower Defense ถามพลังรวมที่เหลือน้อยที่สุด โจทย์นี้เป็นแบบไหน?',
-        choices: ['CSP — เจอคำตอบแรกแล้วหยุดได้', 'COP — ต้องดูทุกแบบแล้วจำค่าที่ดีที่สุด', 'ไม่ใช่ brute force', 'เป็น sorting'],
-        answer: 1,
-        why: 'มีฟังก์ชันเป้าหมาย (พลังรวมที่เหลือ) ต้องการค่าน้อยสุด จึงต้องเทียบทุกวิธียิง',
-      },
-      {
-        q: 'n = 12 ถ้าจะลองทุก permutation (12! ≈ 4.8×10⁸) ควรทำอย่างไร?',
-        choices: ['เขียนตรง ๆ ได้เลย เร็วพอแน่นอน', 'หาวิธีตัดกิ่ง หรือเปลี่ยนแนวคิด', 'ใช้ long long', 'ใช้ vector แทน array'],
-        answer: 1,
-        why: '4.8×10⁸ แบบ คูณงานต่อแบบ เกินงบเวลาปกติ ต้องตัดกิ่งหรือหาโครงสร้างที่ดีกว่า',
-      },
-    ],
+    quiz: [], // see quizzes.ts
     complexity: [
       { name: 'Brute force ทั่วไป', time: 'O(|S| · T)', note: '|S| = ขนาดเซตผู้สมัคร, T = เวลาเช็ก' },
       { name: 'Combination (2ⁿ)', time: 'O(2ⁿ · n)', note: 'n ≤ ~25' },
@@ -152,32 +128,7 @@ export const chapters: Chapter[] = [
         body: 'หลายข้อไม่ได้ให้เรียงจริง แต่ถามว่า "สลับกี่ครั้ง" หรือ "เลื่อนกี่ครั้ง" ให้ถามตัวเองก่อนว่าหลังเรียงเสร็จ แต่ละตัวควรไปอยู่ตรงไหน แล้วนับจากตรงนั้น มักเร็วกว่าการจำลองการเรียงทีละขั้น',
       },
     ],
-    quiz: [
-      {
-        q: 'ข้อมูลเรียงจากน้อยไปมากอยู่แล้ว selection sort ใช้เวลาเท่าไร?',
-        choices: ['Θ(n)', 'Θ(n log n)', 'Θ(n²)', 'O(1)'],
-        answer: 2,
-        why: 'selection ต้องสแกนหาตัวมากสุดในส่วนที่เหลือทุกรอบ ไม่ว่าข้อมูลจะเป็นแบบไหน งานจึงเท่าเดิมคือ n + (n−1) + … = Θ(n²)',
-      },
-      {
-        q: 'ข้อมูลเกือบเรียงแล้ว (ทุกตัวอยู่ห่างจากที่ของตัวเองไม่กี่ช่อง) อัลกอริทึมไหนเหมาะที่สุด?',
-        choices: ['Selection sort', 'Insertion sort', 'Heap sort', 'ทุกตัวเร็วเท่ากัน'],
-        answer: 1,
-        why: 'งานของ insertion sort ขึ้นกับระยะที่แต่ละตัวต้องเดิน ถ้าทุกตัวอยู่ใกล้ที่ของตัวเอง งานรวมเกือบเป็น O(n)',
-      },
-      {
-        q: 'ทำไมรอบสุดท้ายของ shell sort ต้องใช้ G = 1?',
-        choices: ['เพราะเร็วที่สุด', 'เพื่อการันตีว่าผลลัพธ์เรียงครบทั้งอาร์เรย์', 'เพราะ G ต้องเป็นเลขคี่', 'ไม่จำเป็น'],
-        answer: 1,
-        why: 'G > 1 เรียงแค่ภายในกลุ่มที่ห่างกัน G รอบ G = 1 คือ insertion sort ทั้งอาร์เรย์ จึงการันตีว่าเรียงครบ (และเร็วเพราะรอบก่อน ๆ ทำให้เกือบเรียงแล้ว)',
-      },
-      {
-        q: 'heap sort ได้ O(n log n) มาจากอะไร?',
-        choices: ['build heap O(n log n) อย่างเดียว', 'pop n−1 ครั้ง ครั้งละ O(log n)', 'เทียบแค่ครึ่งเดียว', 'ใช้หน่วยความจำเพิ่ม'],
-        answer: 1,
-        why: 'build heap ใช้แค่ O(n) ส่วนที่กินเวลาคือการ pop ตัวมากสุดออก n−1 ครั้ง ครั้งละ O(log n)',
-      },
-    ],
+    quiz: [], // see quizzes.ts
     complexity: [
       { name: 'Selection sort', time: 'Θ(n²)', note: 'เท่ากันทุกกรณี' },
       { name: 'Heap sort', time: 'O(n log n)', note: 'build heap O(n) + pop n−1 ครั้ง' },
@@ -195,5 +146,8 @@ export const chapters: Chapter[] = [
   },
   ...advancedChapters,
 ];
+
+// quiz questions live in quizzes.ts so they can be edited in one place
+export const chapters: Chapter[] = allChapters.map((c) => (c.slug === 'exam' ? c : { ...c, quiz: QUIZZES[c.slug] }));
 
 export const chapterBySlug = new Map(chapters.map((c) => [c.slug, c]));

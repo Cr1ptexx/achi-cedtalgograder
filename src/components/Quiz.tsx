@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import type { QuizItem } from '../data/types';
 import { logEvent, setFlag } from '../store/progress';
-
-export const quizKey = (q: string) => 'qw:' + q.slice(0, 40);
+import { quizKey } from '../data/quizzes';
 
 function Question({ item, n }: { item: QuizItem; n: number }) {
   const [pick, setPick] = useState<number | null>(null);

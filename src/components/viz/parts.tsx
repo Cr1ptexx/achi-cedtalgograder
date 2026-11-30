@@ -52,7 +52,7 @@ export function GraphSvg({ nodeCls, edgeCls, label, showW = true }: {
   const pos = Object.fromEntries(G_NODES.map((n) => [n.id, n]));
   return (
     // padding around the drawing so labels above the top nodes and thick outlines are never cut off
-    <svg className="gsvg" viewBox="-14 -26 408 280" role="img" aria-label="กราฟตัวอย่าง 7 ปม">
+    <svg className="gsvg" viewBox="-14 -26 408 280" role="img" aria-label="กราฟตัวอย่าง 7 โหนด">
       {G_EDGES.map((e) => {
         const p = pos[e.a], q = pos[e.b], key = `${e.a}-${e.b}`;
         return (
@@ -86,7 +86,7 @@ export function AdjList({ adj, cur, curV, fresh, seen }: {
 }) {
   return (
     <div className="adj" aria-label="adjacency list">
-      <div className="adj-t">adj[] (รายชื่อเพื่อนบ้านของแต่ละปม)</div>
+      <div className="adj-t">adj[] (รายชื่อเพื่อนบ้านของแต่ละโหนด)</div>
       {Object.entries(adj).map(([u, vs]) => (
         <div key={u} className={`adj-row ${cur === u ? 'hl' : ''}`}>
           <span className="adj-k">adj[{u}]</span>

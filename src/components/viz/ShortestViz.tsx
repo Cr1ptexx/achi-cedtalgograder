@@ -7,9 +7,9 @@ type Algo = 'dijkstra' | 'floyd';
 
 const CODE: Record<Algo, string[]> = {
   dijkstra: [
-    'dist[ทุกปม] = ∞;  dist[s] = 0;',
-    'while (ยังมีปมที่ยังไม่เสร็จ) {',
-    '  u = ปมที่ยังไม่เสร็จที่ dist น้อยสุด;',
+    'dist[ทุกโหนด] = ∞;  dist[s] = 0;',
+    'while (ยังมีโหนดที่ยังไม่เสร็จ) {',
+    '  u = โหนดที่ยังไม่เสร็จที่ dist น้อยสุด;',
     '  ปักหมุด u (dist[u] เป็นค่าจริงแล้ว);',
     '  for ((v, w) : adj[u])',
     '    if (dist[u] + w < dist[v])',
@@ -42,12 +42,12 @@ function dijkstraFrames(): VFrame[] {
     </div>
   );
   dist.A = 0;
-  frames.push({ line: 0, msg: 'ตั้งระยะจาก A: dist[A] = 0 ปมอื่นเป็น ∞ (ยังไม่รู้ทาง) ตัวเลขน้ำเงินเหนือปมคือ dist ตอนนี้', stage: view(null, null) });
+  frames.push({ line: 0, msg: 'ตั้งระยะจาก A: dist[A] = 0 โหนดอื่นเป็น ∞ (ยังไม่รู้ทาง) ตัวเลขน้ำเงินเหนือโหนดคือ dist ตอนนี้', stage: view(null, null) });
   while (fin.size < ids.length) {
     const u = ids.filter((i) => !fin.has(i)).sort((p, q) => dist[p] - dist[q])[0];
     if (dist[u] === INF) break;
     fin.add(u); nodeCls[u] = 'done';
-    frames.push({ line: 2, msg: `เลือกปมที่ยังไม่เสร็จและ dist น้อยสุด = ${u} (dist = ${dist[u]}) ปักหมุด: ค่านี้คือระยะสั้นสุดจริงแล้ว เพราะน้ำหนักไม่ติดลบ`, vars: [['u', u], ['dist[u]', dist[u]]], stage: view(u, null) });
+    frames.push({ line: 2, msg: `เลือกโหนดที่ยังไม่เสร็จและ dist น้อยสุด = ${u} (dist = ${dist[u]}) ปักหมุด: ค่านี้คือระยะสั้นสุดจริงแล้ว เพราะน้ำหนักไม่ติดลบ`, vars: [['u', u], ['dist[u]', dist[u]]], stage: view(u, null) });
     for (const { to, w } of adj[u]) {
       if (fin.has(to)) continue;
       const cand = dist[u] + w, key = edgeKey(u, to);
@@ -60,7 +60,7 @@ function dijkstraFrames(): VFrame[] {
       }
     }
   }
-  frames.push({ line: 7, msg: 'ทุกปมถูกปักหมุดแล้ว เส้นสีเขียวคือต้นไม้เส้นทางสั้นสุดจาก A (ใช้ parent[] ย้อนหาเส้นทางจริงได้)', tone: 'good', stage: view(null, null) });
+  frames.push({ line: 7, msg: 'ทุกโหนดถูกปักหมุดแล้ว เส้นสีเขียวคือต้นไม้เส้นทางสั้นสุดจาก A (ใช้ parent[] ย้อนหาเส้นทางจริงได้)', tone: 'good', stage: view(null, null) });
   return frames;
 }
 
@@ -86,7 +86,7 @@ function floydFrames(): VFrame[] {
       })))}
     />
   );
-  frames.push({ line: 0, msg: 'เริ่มจากตารางระยะทางตรง (เส้นทางที่ไม่มีเป็น ∞) แล้วลองให้ปม k เป็น "จุดแวะพัก" ทีละปม', stage: view(null, -1, -1, []) });
+  frames.push({ line: 0, msg: 'เริ่มจากตารางระยะทางตรง (เส้นทางที่ไม่มีเป็น ∞) แล้วลองให้โหนด k เป็น "จุดแวะพัก" ทีละโหนด', stage: view(null, -1, -1, []) });
   for (let k = 0; k < 4; k++) {
     const changed: [number, number][] = [];
     for (let i = 0; i < 4; i++) {
@@ -107,7 +107,7 @@ function floydFrames(): VFrame[] {
       }
     }
   }
-  frames.push({ line: 3, msg: 'ครบทุก k แล้ว ตารางนี้คือระยะสั้นสุดระหว่างทุกคู่ปม (ลำดับของ k สำคัญ: ต้องเป็นลูปนอกสุด)', tone: 'good', stage: view(null, -1, -1, []) });
+  frames.push({ line: 3, msg: 'ครบทุก k แล้ว ตารางนี้คือระยะสั้นสุดระหว่างทุกคู่โหนด (ลำดับของ k สำคัญ: ต้องเป็นลูปนอกสุด)', tone: 'good', stage: view(null, -1, -1, []) });
   return frames;
 }
 

@@ -338,7 +338,7 @@ export const leetcodeByChapter: Record<string, LeetCodeItem[]> = {
       "id": 1791,
       "title": "Find Center of Star Graph",
       "difficulty": "Easy",
-      "technique": "ดู degree ของปม",
+      "technique": "ดู degree ของโหนด",
       "grader": "a65_q0_degrees",
       "why": "ใช้ degree ตอบ"
     },
@@ -349,14 +349,14 @@ export const leetcodeByChapter: Record<string, LeetCodeItem[]> = {
       "difficulty": "Easy",
       "technique": "BFS/DFS เช็กการเข้าถึง",
       "grader": "ex05m2_connection",
-      "why": "สองปมเชื่อมถึงกันไหม"
+      "why": "สองโหนดเชื่อมถึงกันไหม"
     },
     {
       "slug": "number-of-provinces",
       "id": 547,
       "title": "Number of Provinces",
       "difficulty": "Medium",
-      "technique": "นับส่วนประกอบเชื่อมต่อ",
+      "technique": "นับ connected component",
       "grader": "a60a_q3_component",
       "why": "นับกลุ่มของกราฟ"
     },
@@ -367,7 +367,7 @@ export const leetcodeByChapter: Record<string, LeetCodeItem[]> = {
       "difficulty": "Medium",
       "technique": "flood fill บนตาราง",
       "grader": "a60a_q3_component",
-      "why": "ส่วนประกอบเชื่อมต่อบน grid"
+      "why": "connected component บน grid"
     },
     {
       "slug": "course-schedule",
@@ -385,7 +385,7 @@ export const leetcodeByChapter: Record<string, LeetCodeItem[]> = {
       "difficulty": "Medium",
       "technique": "BFS/DFS ระบายสองสี",
       "grader": "ex07e3_coloring",
-      "why": "ระบายสีกราฟให้ปมติดกันต่างสี"
+      "why": "ระบายสีกราฟให้โหนดติดกันต่างสี"
     }
   ],
   "shortest-path": [
@@ -439,9 +439,9 @@ export const leetcodeByChapter: Record<string, LeetCodeItem[]> = {
       "id": 1334,
       "title": "Find the City With the Smallest Number of Neighbors at a Threshold Distance",
       "difficulty": "Medium",
-      "technique": "Floyd–Warshall ทุกคู่ปม",
+      "technique": "Floyd–Warshall ทุกคู่โหนด",
       "grader": "ex06m2_exchange",
-      "why": "ต้องรู้ระยะระหว่างทุกคู่ปม"
+      "why": "ต้องรู้ระยะระหว่างทุกคู่โหนด"
     }
   ],
   "search": [

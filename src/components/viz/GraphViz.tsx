@@ -8,7 +8,7 @@ type Algo = 'adj' | 'bfs' | 'dfs' | 'kruskal';
 // Real C++ (nodes are letters here only to make the picture easier to read; in code they are 0..n-1).
 const CODE: Record<Algo, string[]> = {
   adj: [
-    'int n, m;  cin >> n >> m;          // n ปม, m เส้น',
+    'int n, m;  cin >> n >> m;          // n โหนด, m เส้น',
     'vector<vector<int>> adj(n);        // adj[u] = vector เพื่อนบ้านของ u',
     'for (int i = 0; i < m; i++) {',
     '  int u, v;  cin >> u >> v;        // อ่านเส้น u–v หนึ่งเส้น',
@@ -23,7 +23,7 @@ const CODE: Record<Algo, string[]> = {
     'queue<int> q;',
     'dist[s] = 0;  q.push(s);      // เริ่มที่ต้นทาง s',
     'while (!q.empty()) {',
-    '  int u = q.front();  q.pop(); // หยิบปมที่รอนานสุด',
+    '  int u = q.front();  q.pop(); // หยิบโหนดที่รอนานสุด',
     '  for (int v : adj[u]) {      // ไล่เพื่อนบ้านทุกตัวของ u',
     '    if (dist[v] != -1) continue;  // เห็นแล้ว ข้าม',
     '    dist[v] = dist[u] + 1;    // ไกลกว่า u อีกหนึ่งก้าว',
@@ -66,7 +66,7 @@ function adjFrames(): VFrame[] {
       <AdjList adj={structuredClone(adj)} fresh={fresh} />
     </div>
   );
-  frames.push({ line: 1, msg: 'กราฟในคอมพิวเตอร์ไม่ได้เก็บเป็นรูป แต่เก็บเป็น "รายชื่อเพื่อนบ้าน" ของแต่ละปม: adj[u] คือ vector ของปมที่ติดกับ u ตอนเริ่มทุกแถวว่าง', vars: [['n', IDS.length], ['m', G_EDGES.length]], stage: snap() });
+  frames.push({ line: 1, msg: 'กราฟในคอมพิวเตอร์ไม่ได้เก็บเป็นรูป แต่เก็บเป็น "รายชื่อเพื่อนบ้าน" ของแต่ละโหนด: adj[u] คือ vector ของโหนดที่ติดกับ u ตอนเริ่มทุกแถวว่าง', vars: [['n', IDS.length], ['m', G_EDGES.length]], stage: snap() });
   G_EDGES.forEach((e, k) => {
     const key = `${e.a}-${e.b}`;
     edgeCls[key] = 'try';
@@ -79,7 +79,7 @@ function adjFrames(): VFrame[] {
   });
   for (const u of IDS) adj[u].sort();
   frames.push({ line: 8, msg: 'เรียงเพื่อนบ้านในแต่ละแถว (ไม่บังคับ แต่ทำให้ลำดับการเดินคงที่) เสร็จแล้ว: เส้นหนึ่งเส้นปรากฏสองครั้ง จึงมีทั้งหมด 2m = 24 รายการ ใช้หน่วยความจำ O(n + m)', tone: 'good', vars: [['รายการทั้งหมด', 2 * G_EDGES.length]], stage: snap() });
-  frames.push({ line: 5, msg: 'วิธีใช้: "for (int v : adj[u])" คือไล่ทุกตัวในแถว adj[u] ใช้เวลาเท่าจำนวนเพื่อนบ้าน (degree) ของ u ไม่ต้องไล่ทั้ง n ปมเหมือนตาราง n×n ต่อไปดูแท็บ BFS / DFS ว่ามันถูกใช้อย่างไร', vars: [['ตัวอย่าง', `adj[E] = ${list(adj.E)}`]], stage: snap() });
+  frames.push({ line: 5, msg: 'วิธีใช้: "for (int v : adj[u])" คือไล่ทุกตัวในแถว adj[u] ใช้เวลาเท่าจำนวนเพื่อนบ้าน (degree) ของ u ไม่ต้องไล่ทั้ง n โหนดเหมือนตาราง n×n ต่อไปดูแท็บ BFS / DFS ว่ามันถูกใช้อย่างไร', vars: [['ตัวอย่าง', `adj[E] = ${list(adj.E)}`]], stage: snap() });
   return frames;
 }
 
@@ -95,9 +95,9 @@ function bfsFrames(): VFrame[] {
       <AdjList adj={adj} cur={u} curV={v} seen={new Set(Object.keys(dist))} />
     </div>
   );
-  frames.push({ line: 0, msg: 'ทุกปมเริ่มที่ dist = −1 แปลว่า "ยังไม่เคยเห็น" BFS จะเติมระยะ (จำนวนเส้นน้อยสุดจากต้นทาง) ทีละชั้น ตัวเลขสีน้ำเงินเหนือปมคือ dist', vars: [['s', 'A']], stage: snap(null) });
+  frames.push({ line: 0, msg: 'ทุกโหนดเริ่มที่ dist = −1 แปลว่า "ยังไม่เคยเห็น" BFS จะเติมระยะ (จำนวนเส้นน้อยสุดจากต้นทาง) ทีละชั้น ตัวเลขสีน้ำเงินเหนือโหนดคือ dist', vars: [['s', 'A']], stage: snap(null) });
   dist.A = 0; nodeCls.A = 'seen'; queue = ['A'];
-  frames.push({ line: 2, msg: 'ต้นทางคือ A: dist[A] = 0 แล้วใส่ A ลงคิว คิวคือ "รายการปมที่เห็นแล้วแต่ยังไม่ได้สำรวจเพื่อนบ้าน"', vars: [['dist[A]', 0], ['ขนาดคิว', 1]], stage: snap(null) });
+  frames.push({ line: 2, msg: 'ต้นทางคือ A: dist[A] = 0 แล้วใส่ A ลงคิว คิวคือ "รายการโหนดที่เห็นแล้วแต่ยังไม่ได้สำรวจเพื่อนบ้าน"', vars: [['dist[A]', 0], ['ขนาดคิว', 1]], stage: snap(null) });
   while (queue.length) {
     const u = queue[0]; queue = queue.slice(1);
     nodeCls[u] = 'done';
@@ -114,7 +114,7 @@ function bfsFrames(): VFrame[] {
     }
     frames.push({ line: 3, msg: `ไล่ adj[${u}] ครบแล้ว กลับไปเช็ก while: ${queue.length ? `คิวยังมี ${list(queue)} → ทำต่อ` : 'คิวว่าง → จบ'}`, tone: 'back', vars: [['ขนาดคิว', queue.length]], stage: snap(null) });
   }
-  frames.push({ line: 10, msg: 'ทุกปมได้ระยะแล้ว เพราะคิวเป็น "เข้าก่อนออกก่อน" ปมระยะ 1 ถูกสำรวจหมดก่อนปมระยะ 2 ระยะที่ได้จึงน้อยที่สุดเสมอ เส้นสีเขียวคือต้นไม้ BFS แต่ละปมถูกใส่คิวครั้งเดียว และแต่ละเส้นถูกดูสองครั้ง → O(n + m)', tone: 'good', stage: snap(null) });
+  frames.push({ line: 10, msg: 'ทุกโหนดได้ระยะแล้ว เพราะคิวเป็น "เข้าก่อนออกก่อน" โหนดระยะ 1 ถูกสำรวจหมดก่อนโหนดระยะ 2 ระยะที่ได้จึงน้อยที่สุดเสมอ เส้นสีเขียวคือต้นไม้ BFS แต่ละโหนดถูกใส่คิวครั้งเดียว และแต่ละเส้นถูกดูสองครั้ง → O(n + m)', tone: 'good', stage: snap(null) });
   return frames;
 }
 
@@ -131,15 +131,15 @@ function dfsFrames(): VFrame[] {
       <AdjList adj={adj} cur={u} curV={v} seen={new Set(Object.keys(order))} />
     </div>
   );
-  frames.push({ line: 0, msg: 'DFS เดินลึกไปเรื่อย ๆ จนไปต่อไม่ได้ แล้วถอยกลับมาลองทางอื่น ใช้ recursion ซึ่งตัว call stack ทำหน้าที่จำทางกลับให้ ตัวเลขเหนือปมคือลำดับที่ถูกเยี่ยม', stage: snap(null) });
+  frames.push({ line: 0, msg: 'DFS เดินลึกไปเรื่อย ๆ จนไปต่อไม่ได้ แล้วถอยกลับมาลองทางอื่น ใช้ recursion ซึ่งตัว call stack ทำหน้าที่จำทางกลับให้ ตัวเลขเหนือโหนดคือลำดับที่ถูกเยี่ยม', stage: snap(null) });
   const dfs = (u: string, from: string | null) => {
     order[u] = ++t; nodeCls[u] = 'seen'; stack.push(u);
     if (from) edgeCls[edgeKey(from, u)] = 'use';
-    frames.push({ line: 2, msg: `เข้า dfs(${u}): seen[${u}] = true เป็นปมลำดับที่ ${t} แล้วจะไล่ adj[${u}] = ${list(adj[u])}`, vars: [['u', u], ['ลำดับ', t], ['ความลึก', stack.length]], stage: snap(u) });
+    frames.push({ line: 2, msg: `เข้า dfs(${u}): seen[${u}] = true เป็นโหนดลำดับที่ ${t} แล้วจะไล่ adj[${u}] = ${list(adj[u])}`, vars: [['u', u], ['ลำดับ', t], ['ความลึก', stack.length]], stage: snap(u) });
     for (const to of adj[u]) {
       if (to in order) {
         if (to !== from && edgeCls[edgeKey(u, to)] !== 'use') edgeCls[edgeKey(u, to)] = 'skip';
-        frames.push({ line: 4, msg: `v = ${to}: seen[${to}] เป็น true แล้ว${to === from ? ` (คือปมที่เราเพิ่งมาจาก)` : ''} → ไม่ลงไป ดูตัวถัดไปใน adj[${u}]`, tone: 'bad', vars: [['u', u], ['v', to]], stage: snap(u, to) });
+        frames.push({ line: 4, msg: `v = ${to}: seen[${to}] เป็น true แล้ว${to === from ? ` (คือโหนดที่เราเพิ่งมาจาก)` : ''} → ไม่ลงไป ดูตัวถัดไปใน adj[${u}]`, tone: 'bad', vars: [['u', u], ['v', to]], stage: snap(u, to) });
       } else {
         frames.push({ line: 5, msg: `v = ${to}: ยังไม่เคยเยี่ยม → เรียก dfs(${to}) ทันที งานที่เหลือใน adj[${u}] ถูกพักไว้บน stack ก่อน`, vars: [['u', u], ['v', to]], stage: snap(u, to) });
         dfs(to, u);
@@ -147,10 +147,10 @@ function dfsFrames(): VFrame[] {
       }
     }
     stack.pop(); nodeCls[u] = 'done';
-    frames.push({ line: 6, msg: `ไล่ adj[${u}] ครบ ไม่มีทางไปต่อ → dfs(${u}) จบ ปมนี้กลายเป็นสีเขียว (เสร็จสมบูรณ์)`, tone: 'back', vars: [['ความลึก', stack.length]], stage: snap(null) });
+    frames.push({ line: 6, msg: `ไล่ adj[${u}] ครบ ไม่มีทางไปต่อ → dfs(${u}) จบ โหนดนี้กลายเป็นสีเขียว (เสร็จสมบูรณ์)`, tone: 'back', vars: [['ความลึก', stack.length]], stage: snap(null) });
   };
   dfs('A', null);
-  frames.push({ line: 6, msg: 'dfs(A) จบ ทุกปมที่ไปถึงได้ถูกเยี่ยมครบ เส้นสีเขียวคือต้นไม้ DFS เส้นประสีแดงคือเส้นที่ชี้กลับไปหาปมที่เยี่ยมแล้ว (ในกราฟไม่มีทิศ เส้นแบบนี้แปลว่ามีวงรอบ) เวลา O(n + m)', tone: 'good', stage: snap(null) });
+  frames.push({ line: 6, msg: 'dfs(A) จบ ทุกโหนดที่ไปถึงได้ถูกเยี่ยมครบ เส้นสีเขียวคือต้นไม้ DFS เส้นประสีแดงคือเส้นที่ชี้กลับไปหาโหนดที่เยี่ยมแล้ว (ในกราฟไม่มีทิศ เส้นแบบนี้แปลว่ามีวงรอบ) เวลา O(n + m)', tone: 'good', stage: snap(null) });
   return frames;
 }
 
@@ -187,7 +187,7 @@ function kruskalFrames(): VFrame[] {
       frames.push({ line: 4, msg: 'อยู่กลุ่มเดียวกันแล้ว ถ้าเพิ่มเส้นนี้จะเกิดวงรอบ → ข้าม', tone: 'bad', vars: [['รวม', total]], stage: snap() });
     }
   }
-  frames.push({ line: 4, msg: `ได้ต้นไม้แผ่ทั่ว (MST) ครบ ${IDS.length - 1} เส้นสำหรับ ${IDS.length} ปม น้ำหนักรวมน้อยสุด = ${total}`, tone: 'good', vars: [['รวม', total]], stage: snap() });
+  frames.push({ line: 4, msg: `ได้ต้นไม้แผ่ทั่ว (MST) ครบ ${IDS.length - 1} เส้นสำหรับ ${IDS.length} โหนด น้ำหนักรวมน้อยสุด = ${total}`, tone: 'good', vars: [['รวม', total]], stage: snap() });
   return frames;
 }
 

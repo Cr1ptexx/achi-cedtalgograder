@@ -6,7 +6,7 @@ import { byEase } from '../data/ratings';
 import { exportProgress, getFlag, getNote, getRedo, getStatus, importProgress, useProgressVersion } from '../store/progress';
 import { DifficultyBadge } from '../components/Difficulty';
 import { ScoreChip } from '../components/ScoreChip';
-import { quizKey } from '../components/Quiz';
+import { quizKey } from '../data/quizzes';
 
 export default function ReviewPage() {
   useProgressVersion();

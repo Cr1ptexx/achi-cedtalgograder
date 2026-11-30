@@ -50,7 +50,8 @@ function runner(exe, code, track = false) {
     lastMs = performance.now() - t0;
     if (track) maxMs = Math.max(maxMs, lastMs);
     if (r.status !== 0) throw new Error(`${code}: ${exe} exited ${r.status}\n${String(r.stderr).slice(0, 300)}`);
-    return r.stdout;
+    // Windows reference binaries print CRLF; tests are stored with LF only
+    return r.stdout.replace(/\r\n/g, '\n');
   };
 }
 function build(src, exe) {
