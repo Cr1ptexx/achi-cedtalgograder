@@ -17,9 +17,11 @@ export default function ExamCountdown({ id }: { id: ExamId }) {
   const left = Math.max(0, start - now);
   const days = daysUntil(exam.date);
   const { done, total } = examProgress(id);
-  const state = days < 0 ? 'past' : days <= 3 ? 'soon' : '';
+  // urgent = tomorrow or today: red, pulsing, and the ring switches to "hours left of the last day"
+  const state = days < 0 ? 'past' : days <= 1 ? 'urgent' : days <= 3 ? 'soon' : '';
+  const alert = days === 0 ? 'สอบวันนี้!' : days === 1 ? 'พรุ่งนี้สอบ!' : days <= 3 ? `อีก ${days} วัน เร่งทบทวน` : '';
 
-  const frac = Math.min(1, left / (WINDOW_DAYS * 86400000));
+  const frac = state === 'urgent' ? Math.min(1, left / 86400000) : Math.min(1, left / (WINDOW_DAYS * 86400000));
   const R = 34, C = 2 * Math.PI * R;
   const h = Math.floor(left / 3600000), mi = Math.floor((left % 3600000) / 60000), s = Math.floor((left % 60000) / 1000);
 
@@ -35,6 +37,7 @@ export default function ExamCountdown({ id }: { id: ExamId }) {
         </span>
       </span>
       <span className="cd-body">
+        {alert && <span className="cd-alert" role="status"><i aria-hidden="true">!</i>{alert}</span>}
         <span className="cd-name">{exam.title} <span className="cd-tag">D-{Math.max(days, 0)}</span></span>
         <span className="cd-meta">{dateLabel(exam.date)} · {exam.kind}</span>
         {left > 0 && (

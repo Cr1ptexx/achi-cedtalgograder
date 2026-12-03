@@ -2,7 +2,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import { chapters } from '../data/chapters';
 import { BIGO_CHOICES, BIGO_DRILLS, BIGO_FORMULAS, type Drill } from '../data/bigo-drills';
-import { dateLabel, drillKey, EXAMS, graderStages, PICKS_PER_CHAPTER, reviewKey, type ExamId } from '../data/exams';
+import { dateLabel, drillKey, EXAMS, graderStages, PICKS_PER_CHAPTER, reviewKey, traceKey, type ExamId } from '../data/exams';
+import { MUST_KNOW, TRACES, type Trace } from '../data/paper';
 import ExamCard from '../components/ExamCard';
 import { getFlag, getStatus, logEvent, setFlag, useProgressVersion } from '../store/progress';
 import { problemByCode } from '../data/problems';
@@ -82,10 +83,41 @@ function GraderPath() {
 }
 
 // ---------- exam 2 ----------
+const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
 function PaperPath() {
+  const traced = TRACES.filter((t) => getFlag(traceKey(t.id))).length;
   return (
     <>
-      <section className="zone">
+      <nav className="paper-jump" aria-label="ส่วนของการเตรียมสอบกระดาษ">
+        <button type="button" onClick={() => jump('traces')}>ไล่มือ {traced}/{TRACES.length}</button>
+        <button type="button" onClick={() => jump('must')}>ต้องจำ</button>
+        <button type="button" onClick={() => jump('bigo')}>คำนวณ Big-O</button>
+        <button type="button" onClick={() => jump('review')}>ทบทวนทีละบท</button>
+      </nav>
+
+      <section className="zone" id="traces">
+        <h2>ฝึกไล่มือ <span className="muted small">ทำเสร็จ {traced}/{TRACES.length} ข้อ</span></h2>
+        <p className="zone-intro">
+          ข้อสอบกระดาษชอบให้ไล่อัลกอริทึมด้วยมือ เติมตาราง หรือเขียนลำดับการทำงาน ลองทำในกระดาษก่อน แล้วค่อยเปิดเฉลยทีละขั้นเพื่อดูว่าพลาดตรงไหน
+        </p>
+        <div className="trace-list">
+          {TRACES.map((t, k) => <TraceCard key={t.id} t={t} n={k + 1} />)}
+        </div>
+      </section>
+
+      <section className="zone" id="must">
+        <h2>ต้องจำก่อนเข้าห้องสอบ</h2>
+        <div className="must-grid">
+          {MUST_KNOW.map((g) => (
+            <div key={g.title} className="card must-card">
+              <h3>{g.title}</h3>
+              <dl>{g.rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="zone" id="bigo">
         <h2>คำนวณ Big-O <span className="muted small">ตอบถูก {BIGO_DRILLS.filter((d) => getFlag(drillKey(d.id))).length}/{BIGO_DRILLS.length} ข้อ</span></h2>
         <p className="zone-intro">
           ข้อสอบกระดาษมักให้โค้ดลูปซ้อนหรือ recurrence แล้วถามว่าใช้เวลาเท่าไร วิธีทำ: นับว่าบรรทัดในสุดทำกี่ครั้งเป็นผลรวม แล้วตัดค่าคงที่กับพจน์ต่ำออก
@@ -106,7 +138,7 @@ function PaperPath() {
         </div>
       </section>
 
-      <section className="zone">
+      <section className="zone" id="review">
         <h2>ทบทวนทฤษฎีทีละบท</h2>
         <p className="zone-intro">ต่อบท: อ่านสรุป ทำ quiz ดูตารางความซับซ้อนกับจุดที่พลาดบ่อย แล้วติ๊กเมื่อทบทวนเสร็จ</p>
         <ol className="stage-list">
@@ -138,6 +170,35 @@ function PaperPath() {
         </ol>
       </section>
     </>
+  );
+}
+
+function TraceCard({ t, n }: { t: Trace; n: number }) {
+  const [shown, setShown] = useState(0);
+  const done = getFlag(traceKey(t.id));
+  const all = shown >= t.steps.length;
+  return (
+    <div className={`card trace ${done ? 'done' : ''}`}>
+      <div className="trace-head">
+        <span className="quiz-n">{n}</span>
+        <div className="grow"><div className="trace-title">{t.title}</div><div className="small muted">{t.chapter}</div></div>
+        <label className="review-check">
+          <input type="checkbox" checked={done} onChange={(e) => { setFlag(traceKey(t.id), e.target.checked); if (e.target.checked) logEvent('quiz', t.id); }} /> ทำได้แล้ว
+        </label>
+      </div>
+      <pre className="trace-prompt">{t.prompt}</pre>
+      {shown > 0 && (
+        <ol className="trace-steps">
+          {t.steps.slice(0, shown).map((s) => <li key={s}>{s}</li>)}
+        </ol>
+      )}
+      {all && <div className="trace-answer"><b>คำตอบ</b> {t.answer}</div>}
+      <div className="trace-actions">
+        {!all && <button className="btn small" onClick={() => setShown(shown + 1)}>{shown === 0 ? 'ดูเฉลยขั้นแรก' : `ขั้นถัดไป (${shown + 1}/${t.steps.length})`}</button>}
+        {!all && <button className="btn small ghost" onClick={() => setShown(t.steps.length)}>ดูเฉลยทั้งหมด</button>}
+        {shown > 0 && <button className="link" onClick={() => setShown(0)}>ซ่อนเฉลย</button>}
+      </div>
+    </div>
   );
 }
 

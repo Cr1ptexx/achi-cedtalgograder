@@ -4,6 +4,7 @@ import { byEase, ratingOf } from './ratings';
 import type { CatalogEntry, Chapter } from './types';
 import { getFlag, getStatus } from '../store/progress';
 import { BIGO_DRILLS } from './bigo-drills';
+import { TRACES } from './paper';
 
 export type ExamId = 'grader' | 'paper';
 
@@ -59,12 +60,14 @@ export function graderStages(): GraderStage[] {
 // ---------- exam 2: paper ----------
 export const reviewKey = (slug: string) => `rev:${slug}`;
 export const drillKey = (id: string) => `drill:${id}`;
+export const traceKey = (id: string) => `trace:${id}`;
 
 export function examProgress(id: ExamId): { done: number; total: number } {
   if (id === 'grader') {
     const items = graderStages().flatMap((s) => s.items);
     return { done: items.filter((p) => getStatus(p.code) === 'solved').length, total: items.length };
   }
-  const done = chapters.filter((c) => getFlag(reviewKey(c.slug))).length + BIGO_DRILLS.filter((d) => getFlag(drillKey(d.id))).length;
-  return { done, total: chapters.length + BIGO_DRILLS.length };
+  const done = chapters.filter((c) => getFlag(reviewKey(c.slug))).length + BIGO_DRILLS.filter((d) => getFlag(drillKey(d.id))).length
+    + TRACES.filter((t) => getFlag(traceKey(t.id))).length;
+  return { done, total: chapters.length + BIGO_DRILLS.length + TRACES.length };
 }

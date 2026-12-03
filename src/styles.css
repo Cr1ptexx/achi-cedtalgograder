@@ -969,3 +969,47 @@ a.ticket:hover { border-color: var(--pen); }
 .hub-tabs a { padding: 7px 14px; border-radius: 9px; color: var(--muted); text-decoration: none; font-size: 0.92rem; transition: background 0.15s, color 0.15s; }
 .hub-tabs a:hover { color: var(--ink); }
 .hub-tabs a.active { background: var(--surface); color: var(--pen); box-shadow: var(--shadow); font-weight: 500; }
+
+/* v0.6.1 countdown alerts: amber 2–3 days out, red and pulsing the day before and on the day */
+.cd-alert { display: inline-flex; align-items: center; gap: 8px; width: fit-content; font: 700 0.82rem var(--font); padding: 3px 10px 3px 4px; border-radius: 999px; background: var(--marker); color: #1a1a1a; }
+.cd-alert i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 800 0.75rem var(--mono); font-style: normal; background: rgba(0, 0, 0, 0.18); }
+.cd.soon { border-color: var(--marker); }
+.cd.soon .cd-num b { color: var(--marker); }
+.cd.urgent { border: 2px solid var(--red); background: color-mix(in srgb, var(--red) 9%, var(--surface)); animation: cd-alarm 1.4s ease-in-out infinite; }
+.cd.urgent .cd-ring { background: color-mix(in srgb, var(--red) 16%, var(--surface-2)); border-right-color: color-mix(in srgb, var(--red) 40%, var(--border)); }
+.cd.urgent .cd-arc { stroke: var(--red); stroke-width: 8; }
+.cd.urgent .cd-track { stroke: color-mix(in srgb, var(--red) 25%, var(--border)); }
+.cd.urgent .cd-num b { color: var(--red); font-size: 2.3rem; }
+.cd.urgent .cd-num i { color: var(--red); font-weight: 600; }
+.cd.urgent .cd-tag { background: var(--red); color: #fff; animation: none; }
+.cd.urgent .cd-alert { background: var(--red); color: #fff; animation: cd-shake 2.8s ease-in-out infinite; }
+.cd.urgent .cd-clock > span:not(.sep) { background: color-mix(in srgb, var(--red) 18%, var(--surface-2)); }
+.cd.urgent .cd-clock b { color: var(--red); }
+.cd.urgent .cd-clock .sep { color: var(--red); animation: cd-blink 1s steps(1) infinite; }
+@keyframes cd-alarm { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 55%, transparent); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--red) 0%, transparent), 0 0 26px -4px var(--red); } }
+@keyframes cd-shake { 0%, 86%, 100% { transform: none; } 88% { transform: rotate(-4deg); } 92% { transform: rotate(4deg); } 96% { transform: rotate(-2deg); } }
+@keyframes cd-blink { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .cd.urgent, .cd.urgent .cd-alert, .cd.urgent .cd-clock .sep { animation: none; } }
+
+/* v0.6.1 paper exam: jump nav, hand-trace cards, must-know sheet */
+.paper-jump { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 4px; position: sticky; top: 64px; z-index: 5; padding: 6px; border-radius: 12px; background: color-mix(in srgb, var(--bg, var(--surface)) 85%, transparent); backdrop-filter: blur(6px); }
+.paper-jump button { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); text-decoration: none; font: inherit; font-size: 0.88rem; cursor: pointer; }
+.paper-jump button:hover { color: var(--pen); border-color: var(--pen); }
+.zone[id] { scroll-margin-top: 130px; }
+.trace-list { display: grid; gap: 14px; }
+.trace { display: grid; gap: 12px; }
+.trace.done { border-color: color-mix(in srgb, var(--green) 55%, var(--border)); }
+.trace-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.trace-title { font-weight: 600; }
+.trace-prompt { margin: 0; padding: 12px 14px; border-radius: var(--r-sm); background: var(--surface-2); font: 0.9rem/1.7 var(--font); white-space: pre-wrap; }
+.trace-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; line-height: 1.7; }
+.trace-steps li { white-space: pre-line; animation: detail-in 0.25s ease-out both; }
+.trace-steps li::marker { color: var(--pen); font-weight: 600; }
+.trace-answer { padding: 10px 14px; border-radius: var(--r-sm); background: var(--green-soft); border-left: 4px solid var(--green); }
+.trace-answer b { color: var(--green); margin-right: 6px; }
+.trace-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.must-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
+.must-card h3 { margin: 0 0 10px; }
+.must-card dl { margin: 0; display: grid; gap: 8px; }
+.must-card dt { font-weight: 600; color: var(--pen); font-size: 0.92rem; }
+.must-card dd { margin: 0; font-size: 0.9rem; line-height: 1.65; }
